@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f5f7fb">
+	<title>Mis tareas | Gestor de tareas</title>
+	<style>
+		:root {
+			color-scheme: light;
+			font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			color: #172033;
+			background: #f5f7fb;
+			font-synthesis: none;
+			text-rendering: optimizeLegibility;
+			--muted: #64708a;
+			--line: #e2e7f0;
+			--primary: #465ce5;
+			--primary-dark: #3549c5;
+			--surface: #fff;
+			--danger: #b42335;
+		}
+
+		* { box-sizing: border-box; }
+
+		body { margin: 0; min-width: 320px; }
+
+		button, input, select, textarea { font: inherit; }
+
+		button, select { cursor: pointer; }
+
+		.page { width: min(100% - 2rem, 920px); margin: 0 auto; padding: 3rem 0 4rem; }
+
+		.eyebrow {
+			margin: 0 0 .45rem;
+			color: var(--primary);
+			font-size: .75rem;
+			font-weight: 750;
+			letter-spacing: .12em;
+			text-transform: uppercase;
+		}
+
+		h1 { margin: 0; font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -.045em; }
+
+		.intro { margin: .6rem 0 2rem; color: var(--muted); }
+
+		.panel {
+			margin: 1.25rem 0;
+			padding: clamp(1rem, 3vw, 1.5rem);
+			border: 1px solid var(--line);
+			border-radius: 18px;
+			background: var(--surface);
+			box-shadow: 0 8px 28px rgb(34 49 90 / 5%);
+		}
+
+		.panel h2 { margin: 0 0 1.1rem; font-size: 1.1rem; }
+
+		.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+		.field { display: grid; gap: .4rem; min-width: 0; }
+
+		.field-wide { grid-column: 1 / -1; }
+
+		label { font-size: .88rem; font-weight: 650; }
+
+		input, select, textarea {
+			width: 100%;
+			min-height: 44px;
+			padding: .65rem .75rem;
+			border: 1px solid #cfd6e4;
+			border-radius: 9px;
+			background: #fff;
+			color: #172033;
+		}
+
+		textarea { min-height: 88px; resize: vertical; }
+
+		input:focus, select:focus, textarea:focus, button:focus-visible {
+			outline: 3px solid rgb(70 92 229 / 22%);
+			outline-offset: 2px;
+			border-color: var(--primary);
+		}
+
+		.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
+
+		.button {
+			display: inline-flex;
+			min-height: 42px;
+			align-items: center;
+			justify-content: center;
+			gap: .4rem;
+			padding: .55rem .9rem;
+			border: 1px solid transparent;
+			border-radius: 9px;
+			font-weight: 700;
+			transition: background-color .15s ease, border-color .15s ease;
+		}
+
+		.button-primary { background: var(--primary); color: #fff; }
+		.button-primary:hover { background: var(--primary-dark); }
+		.button-secondary { border-color: var(--line); background: #fff; color: #27324a; }
+		.button-secondary:hover { background: #f5f7fb; }
+		.button-danger { border-color: #f0cbd0; background: #fff; color: var(--danger); }
+		.button-danger:hover { background: #fff5f5; }
+		.button:disabled { cursor: wait; opacity: .65; }
+
+		.alert {
+			margin: 1rem 0;
+			padding: .85rem 1rem;
+			border: 1px solid #f0bdc4;
+			border-radius: 10px;
+			background: #fff3f4;
+			color: #8d1d2c;
+		}
+
+		.alert[hidden] { display: none; }
+
+		.toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: end;
+			justify-content: space-between;
+			gap: 1rem;
+			margin: 2rem 0 1rem;
+		}
+
+		.toolbar h2 { margin: 0; font-size: 1.35rem; }
+
+		.filters { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+		.filters .field { min-width: 145px; }
+
+		.task-list { display: grid; gap: .8rem; }
+
+		.task-card {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			align-items: start;
+			gap: 1rem;
+			padding: 1rem;
+			border: 1px solid var(--line);
+			border-radius: 14px;
+			background: var(--surface);
+			box-shadow: 0 4px 16px rgb(34 49 90 / 3%);
+		}
+
+		.task-check { width: 20px; height: 20px; min-height: auto; margin: .15rem 0 0; accent-color: var(--primary); }
+
+		.task-main { min-width: 0; }
+
+		.task-title { margin: 0; overflow-wrap: anywhere; font-size: 1rem; }
+
+		.task-completed .task-title { color: var(--muted); text-decoration: line-through; }
+
+		.task-description { margin: .4rem 0 0; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+
+		.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .75rem; }
+
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			padding: .2rem .55rem;
+			border-radius: 999px;
+			background: #eef1f7;
+			color: #45516a;
+			font-size: .75rem;
+			font-weight: 700;
+		}
+
+		.priority-low { background: #e7f5ec; color: #216b3b; }
+		.priority-medium { background: #fff4d8; color: #805b00; }
+		.priority-high { background: #ffeaeb; color: #a42635; }
+
+		.task-date { color: var(--muted); font-size: .82rem; }
+
+		.task-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .45rem; }
+
+		.task-actions .button { min-height: 36px; padding: .4rem .65rem; font-size: .85rem; }
+
+		.empty-state {
+			padding: 2rem 1rem;
+			border: 1px dashed #cbd3e2;
+			border-radius: 14px;
+			color: var(--muted);
+			text-align: center;
+		}
+
+		.empty-state[hidden] { display: none; }
+
+		footer { margin-top: 2rem; color: var(--muted); font-size: .85rem; text-align: center; }
+
+		dialog {
+			width: min(100% - 2rem, 560px);
+			max-height: min(90vh, 760px);
+			padding: 0;
+			border: 0;
+			border-radius: 16px;
+			box-shadow: 0 24px 80px rgb(15 23 42 / 25%);
+		}
+
+		dialog::backdrop { background: rgb(18 27 48 / 52%); }
+
+		.dialog-content { padding: 1.5rem; }
+
+		.dialog-content h2 { margin: 0 0 1.25rem; }
+
+		@media (max-width: 620px) {
+			.page { padding-top: 2rem; }
+			.form-grid { grid-template-columns: 1fr; }
+			.field-wide { grid-column: auto; }
+			.toolbar { align-items: stretch; }
+			.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.filters .field { min-width: 0; }
+			.task-card { grid-template-columns: auto minmax(0, 1fr); gap: .75rem; }
+			.task-actions { grid-column: 2; justify-content: start; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+	<main class="page">
+		<header>
+			<p class="eyebrow">Organiza tu día</p>
+			<h1>Mis tareas</h1>
+			<p class="intro">Anota lo importante y avanza a tu ritmo.</p>
+		</header>
+
+		<section class="panel" aria-labelledby="create-heading">
+			<h2 id="create-heading">Agregar una tarea</h2>
+			<form id="create-form">
+				<div class="form-grid">
+					<div class="field field-wide">
+						<label for="new-title">Título</label>
+						<input id="new-title" name="title" type="text" maxlength="200" required autocomplete="off" placeholder="¿Qué necesitas hacer?">
+					</div>
+					<div class="field field-wide">
+						<label for="new-description">Descripción <span>(opcional)</span></label>
+						<textarea id="new-description" name="description" rows="3" placeholder="Añade algún detalle"></textarea>
+					</div>
+					<div class="field">
+						<label for="new-priority">Prioridad</label>
+						<select id="new-priority" name="priority">
+							<option value="low">Baja</option>
+							<option value="medium" selected>Media</option>
+							<option value="high">Alta</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="new-due-date">Fecha límite <span>(opcional)</span></label>
+						<input id="new-due-date" name="due_date" type="date">
+					</div>
+				</div>
+				<div class="actions">
+					<button class="button button-primary" type="submit">Agregar tarea</button>
+				</div>
+			</form>
+		</section>
+
+		<div id="error-message" class="alert" role="alert" aria-live="assertive" hidden></div>
+		<div id="status-message" role="status" aria-live="polite" hidden></div>
+
+		<section aria-labelledby="tasks-heading">
+			<div class="toolbar">
+				<div>
+					<h2 id="tasks-heading">Tu lista</h2>
+					<p id="task-count" class="intro" aria-live="polite">Cargando tareas…</p>
+				</div>
+				<div class="filters" aria-label="Filtros de tareas">
+					<div class="field">
+						<label for="status-filter">Estado</label>
+						<select id="status-filter">
+							<option value="">Todas</option>
+							<option value="pending">Pendientes</option>
+							<option value="completed">Completadas</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="priority-filter">Prioridad</label>
+						<select id="priority-filter">
+							<option value="">Todas</option>
+							<option value="low">Baja</option>
+							<option value="medium">Media</option>
+							<option value="high">Alta</option>
+						</select>
+					</div>
+				</div>
+			</div>
+			<div id="task-list" class="task-list" aria-busy="false"></div>
+			<p id="empty-state" class="empty-state" hidden></p>
+		</section>
+
+		<footer>Los cambios se guardan en tu gestor de tareas.</footer>
+	</main>
+
+	<dialog id="edit-dialog" aria-labelledby="edit-heading">
+		<div class="dialog-content">
+			<h2 id="edit-heading">Editar tarea</h2>
+			<form id="edit-form">
+				<input id="edit-id" name="id" type="hidden">
+				<div class="form-grid">
+					<div class="field field-wide">
+						<label for="edit-title">Título</label>
+						<input id="edit-title" name="title" type="text" maxlength="200" required>
+					</div>
+					<div class="field field-wide">
+						<label for="edit-description">Descripción</label>
+						<textarea id="edit-description" name="description" rows="3"></textarea>
+					</div>
+					<div class="field">
+						<label for="edit-priority">Prioridad</label>
+						<select id="edit-priority" name="priority">
+							<option value="low">Baja</option>
+							<option value="medium">Media</option>
+							<option value="high">Alta</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="edit-due-date">Fecha límite</label>
+						<input id="edit-due-date" name="due_date" type="date">
+					</div>
+				</div>
+				<div class="actions">
+					<button class="button button-primary" type="submit">Guardar cambios</button>
+					<button id="cancel-edit" class="button button-secondary" type="button">Cancelar</button>
+				</div>
+			</form>
+		</div>
+	</dialog>
+
+	<script>
+		(() => {
+			"use strict";
+
+			// Coincide con las rutas REST registradas en handlers.go.
+			const API_URL = "/api/v1/tasks";
+			const createForm = document.querySelector("#create-form");
+			const editForm = document.querySelector("#edit-form");
+			const editDialog = document.querySelector("#edit-dialog");
+			const taskList = document.querySelector("#task-list");
+			const taskCount = document.querySelector("#task-count");
+			const errorMessage = document.querySelector("#error-message");
+			const statusFilter = document.querySelector("#status-filter");
+			const priorityFilter = document.querySelector("#priority-filter");
+			const emptyState = document.querySelector("#empty-state");
+			const statusMessage = document.querySelector("#status-message");
+			let visibleTasks = [];
+
+			function showError(message) {
+				errorMessage.textContent = message;
+				errorMessage.hidden = false;
+				statusMessage.hidden = true;
+			}
+
+			function clearError() {
+				errorMessage.textContent = "";
+				errorMessage.hidden = true;
+			}
+
+			function showStatus(message) {
+				statusMessage.textContent = message;
+				statusMessage.hidden = false;
+			}
+
+			function errorForStatus(status, action) {
+				if (status === 400) return "Revisa los datos del formulario e inténtalo de nuevo.";
+				if (status === 404) return "La tarea ya no está disponible. Actualiza la lista.";
+				if (status === 413) return "Los datos enviados son demasiado extensos.";
+				if (status >= 500) return `No se pudo ${action} por un problema del servidor. Inténtalo más tarde.`;
+				return `No se pudo ${action}. Comprueba tu conexión e inténtalo de nuevo.`;
+			}
+
+			async function request(url, options, action) {
+				let response;
+				try {
+					response = await fetch(url, {
+						...options,
+						headers: {
+							Accept: "application/json",
+							...(options && options.body ? { "Content-Type": "application/json" } : {}),
+							...(options && options.headers ? options.headers : {})
+						}
+					});
+				} catch {
+					throw new Error("No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.");
+				}
+
+				if (!response.ok) {
+					throw new Error(errorForStatus(response.status, action));
+				}
+				if (response.status === 204) return null;
+
+				try {
+					return await response.json();
+				} catch {
+					throw new Error("El servidor devolvió una respuesta no válida. Inténtalo de nuevo.");
+				}
+			}
+
+			function priorityLabel(priority) {
+				if (priority === "low") return "Baja";
+				if (priority === "high") return "Alta";
+				return "Media";
+			}
+
+			function formatDate(date) {
+				if (!date) return "";
+				const parts = date.split("-").map(Number);
+				if (parts.length !== 3 || parts.some(Number.isNaN)) return date;
+				return new Intl.DateTimeFormat("es", {
+					day: "numeric",
+					month: "short",
+					year: "numeric",
+					timeZone: "UTC"
+				}).format(new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])));
+			}
+
+			function makeButton(label, className, handler) {
+				const button = document.createElement("button");
+				button.type = "button";
+				button.className = `button ${className}`;
+				button.textContent = label;
+				button.addEventListener("click", handler);
+				return button;
+			}
+
+			function renderTasks(tasks) {
+				visibleTasks = tasks;
+				taskList.replaceChildren();
+				taskList.setAttribute("aria-busy", "false");
+				taskCount.textContent = tasks.length === 1 ? "1 tarea" : `${tasks.length} tareas`;
+				emptyState.hidden = tasks.length !== 0;
+				emptyState.textContent = statusFilter.value || priorityFilter.value
+					? "No hay tareas que coincidan con estos filtros."
+					: "Aún no hay tareas. Agrega una con el formulario de arriba.";
+
+				for (const task of tasks) {
+					const card = document.createElement("article");
+					card.className = `task-card${task.completed ? " task-completed" : ""}`;
+
+					const checkbox = document.createElement("input");
+					checkbox.type = "checkbox";
+					checkbox.className = "task-check";
+					checkbox.checked = Boolean(task.completed);
+					checkbox.setAttribute("aria-label", task.completed ? `Marcar ${task.title} como pendiente` : `Marcar ${task.title} como completada`);
+					checkbox.addEventListener("change", () => toggleTask(task.id));
+
+					const main = document.createElement("div");
+					main.className = "task-main";
+
+					const title = document.createElement("h3");
+					title.className = "task-title";
+					title.textContent = task.title;
+					main.append(title);
+
+					if (task.description) {
+						const description = document.createElement("p");
+						description.className = "task-description";
+						description.textContent = task.description;
+						main.append(description);
+					}
+
+					const meta = document.createElement("div");
+					meta.className = "task-meta";
+					const priority = document.createElement("span");
+					const validPriority = ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium";
+					priority.className = `badge priority-${validPriority}`;
+					priority.textContent = `Prioridad ${priorityLabel(validPriority)}`;
+					meta.append(priority);
+
+					const state = document.createElement("span");
+					state.className = "badge";
+					state.textContent = task.completed ? "Completada" : "Pendiente";
+					meta.append(state);
+
+					if (task.due_date) {
+						const dueDate = document.createElement("span");
+						dueDate.className = "task-date";
+						dueDate.textContent = `Fecha límite: ${formatDate(task.due_date)}`;
+						meta.append(dueDate);
+					}
+					main.append(meta);
+
+					const actions = document.createElement("div");
+					actions.className = "task-actions";
+					actions.append(makeButton("Editar", "button-secondary", () => openEditDialog(task)));
+					actions.append(makeButton("Eliminar", "button-danger", () => deleteTask(task)));
+					card.append(checkbox, main, actions);
+					taskList.append(card);
+				}
+			}
+
+			async function loadTasks() {
+				clearError();
+				taskList.setAttribute("aria-busy", "true");
+				emptyState.hidden = true;
+				taskCount.textContent = "Cargando tareas…";
+				const params = new URLSearchParams();
+				if (statusFilter.value) params.set("status", statusFilter.value);
+				if (priorityFilter.value) params.set("priority", priorityFilter.value);
+				const url = params.size ? `${API_URL}?${params.toString()}` : API_URL;
+
+				try {
+					const tasks = await request(url, { method: "GET" }, "cargar las tareas");
+					if (!Array.isArray(tasks)) throw new Error("La lista recibida no tiene un formato válido.");
+					renderTasks(tasks);
+				} catch (error) {
+					taskList.setAttribute("aria-busy", "false");
+					taskList.replaceChildren();
+					taskCount.textContent = "No se pudo cargar la lista";
+					emptyState.hidden = true;
+					showError(error.message);
+				}
+			}
+
+			function taskPayload(form) {
+				const data = new FormData(form);
+				return {
+					title: String(data.get("title") || "").trim(),
+					description: String(data.get("description") || "").trim(),
+					priority: String(data.get("priority") || "medium"),
+					due_date: String(data.get("due_date") || "")
+				};
+			}
+
+			async function submitCreate(event) {
+				event.preventDefault();
+				const payload = taskPayload(createForm);
+				if (!payload.title) {
+					showError("Escribe un título antes de agregar la tarea.");
+					document.querySelector("#new-title").focus();
+					return;
+				}
+				const submitButton = createForm.querySelector('button[type="submit"]');
+				submitButton.disabled = true;
+				clearError();
+				try {
+					await request(API_URL, { method: "POST", body: JSON.stringify(payload) }, "agregar la tarea");
+					createForm.reset();
+					document.querySelector("#new-priority").value = "medium";
+					showStatus("Tarea agregada.");
+					await loadTasks();
+				} catch (error) {
+					showError(error.message);
+				} finally {
+					submitButton.disabled = false;
+				}
+			}
+
+			function openEditDialog(task) {
+				document.querySelector("#edit-id").value = task.id;
+				document.querySelector("#edit-title").value = task.title || "";
+				document.querySelector("#edit-description").value = task.description || "";
+				document.querySelector("#edit-priority").value = ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium";
+				document.querySelector("#edit-due-date").value = task.due_date || "";
+				editDialog.showModal();
+				document.querySelector("#edit-title").focus();
+			}
+
+			async function submitEdit(event) {
+				event.preventDefault();
+				const payload = taskPayload(editForm);
+				if (!payload.title) {
+					showError("El título no puede estar vacío.");
+					document.querySelector("#edit-title").focus();
+					return;
+				}
+
+				const task = visibleTasks.find(item => String(item.id) === document.querySelector("#edit-id").value);
+				if (!task) {
+					showError("No se encontró la tarea que quieres editar. Actualiza la lista.");
+					editDialog.close();
+					return;
+				}
+
+				const submitButton = editForm.querySelector('button[type="submit"]');
+				submitButton.disabled = true;
+				clearError();
+				try {
+					await request(`${API_URL}/${encodeURIComponent(task.id)}`, {
+						method: "PUT",
+						body: JSON.stringify({ ...payload, completed: Boolean(task.completed) })
+					}, "guardar los cambios");
+					editDialog.close();
+					showStatus("Cambios guardados.");
+					await loadTasks();
+				} catch (error) {
+					showError(error.message);
+				} finally {
+					submitButton.disabled = false;
+				}
+			}
+
+			async function toggleTask(id) {
+				clearError();
+				try {
+					await request(`${API_URL}/${encodeURIComponent(id)}/toggle`, { method: "PATCH" }, "actualizar el estado");
+					showStatus("Estado de la tarea actualizado.");
+					await loadTasks();
+				} catch (error) {
+					await loadTasks();
+					showError(error.message);
+				}
+			}
+
+			async function deleteTask(task) {
+				if (!window.confirm(`¿Eliminar la tarea «${task.title}»? Esta acción no se puede deshacer.`)) return;
+				clearError();
+				try {
+					await request(`${API_URL}/${encodeURIComponent(task.id)}`, { method: "DELETE" }, "eliminar la tarea");
+					showStatus("Tarea eliminada.");
+					await loadTasks();
+				} catch (error) {
+					showError(error.message);
+				}
+			}
+
+			createForm.addEventListener("submit", submitCreate);
+			editForm.addEventListener("submit", submitEdit);
+			document.querySelector("#cancel-edit").addEventListener("click", () => editDialog.close());
+			statusFilter.addEventListener("change", loadTasks);
+			priorityFilter.addEventListener("change", loadTasks);
+			loadTasks();
+		})();
+	</script>
+</body>
+</html>
